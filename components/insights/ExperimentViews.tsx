@@ -1,3 +1,4 @@
+import { VARIANT_STYLE } from '@/components/ui/variantStyle';
 import { formatRate, type ArmStats, type GuardrailStatus } from '@/lib/advice/verdict';
 import { FALLBACK_REASONS, type FallbackReason, type HeroLayout } from '@/lib/flagsmith/variants';
 import type { AssignmentCounts } from '@/lib/telemetry/assignment';
@@ -6,7 +7,7 @@ import { sourceRate, type SourceCounts } from '@/lib/telemetry/sources';
 
 const CHIP: Record<GuardrailStatus, { label: string; dot: string }> = {
   baseline: { label: 'Baseline', dot: 'bg-zinc-500' },
-  ok: { label: 'OK', dot: 'bg-emerald-400' },
+  ok: { label: 'OK', dot: 'bg-accent' },
   watch: { label: 'Watch', dot: 'bg-amber-400' },
   breach: { label: 'Breach', dot: 'bg-rose-400' },
 };
@@ -25,10 +26,10 @@ export function GuardrailChip({ status }: { status: GuardrailStatus }) {
 /** Views, intent and bounce per arm (FR-8.3, FR-10.1). */
 export function ArmTable({ arms, caption }: { arms: ArmStats[]; caption: string }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-zinc-800">
+    <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel/80 backdrop-blur">
       <table className="w-full min-w-[36rem] text-left text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-zinc-800 bg-zinc-900/60 text-xs text-zinc-400">
+        <thead className="border-b border-white/[0.08] bg-white/[0.03] text-xs text-zinc-400">
           <tr>
             <th scope="col" className="px-4 py-3 font-normal">Variant</th>
             <th scope="col" className="px-4 py-3 text-right font-normal">Visitors (n)</th>
@@ -38,10 +39,12 @@ export function ArmTable({ arms, caption }: { arms: ArmStats[]; caption: string 
             <th scope="col" className="px-4 py-3 font-normal">Guardrail</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800/80 font-mono text-zinc-200 tabular-nums">
+        <tbody className="divide-y divide-white/[0.06] font-mono text-zinc-200 tabular-nums">
           {arms.map((a) => (
             <tr key={a.variant}>
-              <th scope="row" className="px-4 py-3 font-normal text-zinc-100">{a.variant}</th>
+              <th scope="row" className="px-4 py-3 font-normal text-zinc-100">
+                <VariantTag variant={a.variant} />
+              </th>
               <td className="px-4 py-3 text-right">{a.n}</td>
               <td className="px-4 py-3 text-right">{a.intent}</td>
               <td className="px-4 py-3 text-right">{formatRate(a.intentRate)}</td>
@@ -77,7 +80,7 @@ export function RateBars({ title, rows }: { title: string; rows: BarRow[] }) {
   const summary = rows.map((r) => `${r.label} ${formatRate(r.value)}`).join(', ');
 
   return (
-    <figure className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+    <figure className="rounded-2xl border border-white/[0.08] bg-panel/80 p-5 backdrop-blur">
       <figcaption className="text-sm text-zinc-300">{title}</figcaption>
       <svg
         role="img"
@@ -88,13 +91,13 @@ export function RateBars({ title, rows }: { title: string; rows: BarRow[] }) {
         {rows.map((r, i) => {
           const y = i * ROW_H;
           const w = r.value === null ? 0 : Math.max(2, (r.value / max) * barW);
-          const fill = r.accent === 'lead' ? '#34d399' : r.accent === 'alert' ? '#fb7185' : '#71717a';
+          const fill = r.accent === 'lead' ? '#00E58F' : r.accent === 'alert' ? '#fb7185' : '#71717a';
           return (
             <g key={r.label} transform={`translate(0 ${y})`}>
               <text x={0} y={ROW_H / 2} dominantBaseline="middle" className="fill-zinc-400 font-mono text-[12px]">
                 {r.label}
               </text>
-              <rect x={LABEL_W} y={10} width={barW} height={ROW_H - 20} rx={4} className="fill-zinc-800/60" />
+              <rect x={LABEL_W} y={10} width={barW} height={ROW_H - 20} rx={4} className="fill-white/[0.05]" />
               <rect x={LABEL_W} y={10} width={w} height={ROW_H - 20} rx={4} fill={fill} />
               <text
                 x={WIDTH}
@@ -140,10 +143,10 @@ const SOURCE_LABEL: Record<ConversionSource, string> = {
  */
 export function SourceTable({ rows }: { rows: { variant: HeroLayout; counts: SourceCounts }[] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-zinc-800">
+    <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-panel/80 backdrop-blur">
       <table className="w-full min-w-[36rem] text-left text-sm">
         <caption className="sr-only">Conversions per source and variant, since source tracking started</caption>
-        <thead className="border-b border-zinc-800 bg-zinc-900/60 text-xs text-zinc-400">
+        <thead className="border-b border-white/[0.08] bg-white/[0.03] text-xs text-zinc-400">
           <tr>
             <th scope="col" className="px-4 py-3 font-normal">Variant</th>
             <th scope="col" className="px-4 py-3 text-right font-normal">Visitors (n)</th>
@@ -154,18 +157,20 @@ export function SourceTable({ rows }: { rows: { variant: HeroLayout; counts: Sou
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-zinc-800/80 font-mono text-zinc-200 tabular-nums">
+        <tbody className="divide-y divide-white/[0.06] font-mono text-zinc-200 tabular-nums">
           {rows.map(({ variant, counts }) => (
             <tr key={variant}>
-              <th scope="row" className="px-4 py-3 font-normal text-zinc-100">{variant}</th>
+              <th scope="row" className="px-4 py-3 font-normal text-zinc-100">
+                <VariantTag variant={variant} />
+              </th>
               <td className="px-4 py-3 text-right">{counts.views}</td>
               {CONVERSION_SOURCES.map((s) => (
                 <td key={s} className="px-4 py-3 text-right">
                   {s === 'quickstart_copy' && variant !== 'quickstart_first' ? (
-                    <span className="text-zinc-600">n/a</span>
+                    <span className="text-zinc-400">n/a</span>
                   ) : (
                     <>
-                      {counts.bySource[s]} <span className="text-zinc-500">({formatRate(sourceRate(counts, s))})</span>
+                      {counts.bySource[s]} <span className="text-zinc-400">({formatRate(sourceRate(counts, s))})</span>
                     </>
                   )}
                 </td>
@@ -224,5 +229,16 @@ export function AssignmentSummary({ rows }: { rows: { variant: HeroLayout; count
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** Variant name prefixed with its A/B/C letter in the arm colour (violet only for B). */
+function VariantTag({ variant }: { variant: HeroLayout }) {
+  const s = VARIANT_STYLE[variant];
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className={`font-medium ${s.text}`}>{s.letter}</span>
+      {variant}
+    </span>
   );
 }

@@ -2,6 +2,7 @@
 
 import { Component, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fitDiagram, NARROW_WIDTH, orientForWidth, viewBoxSize } from '@/lib/mermaid/layout';
+import { drawStepsOnScroll, highlightLane } from './mermaidEnhance';
 
 /** Give up and show the code if Mermaid hasn't produced a diagram by then. */
 const RENDER_TIMEOUT_MS = 6000;
@@ -36,21 +37,27 @@ function loadMermaid() {
       theme: 'base',
       themeVariables: {
         darkMode: true,
-        background: '#09090b',
-        primaryColor: '#18181b',
+        background: '#0c0d10',
+        primaryColor: '#131418',
         primaryTextColor: '#e4e4e7',
-        primaryBorderColor: '#52525b',
-        secondaryColor: '#1c1c1f',
-        secondaryBorderColor: '#71717a',
-        tertiaryColor: '#111113',
-        lineColor: '#71717a',
+        primaryBorderColor: '#3f3f46',
+        secondaryColor: '#16171c',
+        secondaryBorderColor: '#52525b',
+        tertiaryColor: '#0f1013',
+        lineColor: '#a1a1aa',
         textColor: '#d4d4d8',
-        edgeLabelBackground: '#09090b',
-        clusterBkg: '#111113',
+        edgeLabelBackground: '#0c0d10',
+        clusterBkg: '#0f1013',
         clusterBorder: '#3f3f46',
+        actorBkg: '#131418',
+        actorBorder: '#3f3f46',
+        actorLineColor: '#3f3f46',
+        signalColor: '#a1a1aa',
+        signalTextColor: '#d4d4d8',
+        sequenceNumberColor: '#07080a',
         fontSize: '14px',
       },
-      fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+      fontFamily: 'var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
       // We size the SVG ourselves from its viewBox.
       flowchart: { useMaxWidth: false },
       sequence: { useMaxWidth: false },
@@ -71,8 +78,19 @@ function MermaidRenderer({ code, fallback }: { code: string; fallback: ReactNode
   const baseId = `mmd-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const attempt = useRef(0);
   const boxRef = useRef<HTMLDivElement>(null);
+  const svgHostRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [result, setResult] = useState<RenderState | null>(null);
+  const renderedSvg = result?.status === 'ok' ? result.svg : null;
+
+  // Visual polish once an SVG is in the DOM (before paint, so hidden steps never flash):
+  // accent the Flagsmith lane, and draw sequence steps in when the diagram scrolls into view.
+  useLayoutEffect(() => {
+    const svg = svgHostRef.current?.querySelector('svg');
+    if (!svg || !boxRef.current) return;
+    highlightLane(svg);
+    return drawStepsOnScroll(svg, boxRef.current);
+  }, [renderedSvg]);
 
   // Track the box width: it decides orientation and the display size.
   useLayoutEffect(() => {
@@ -131,8 +149,9 @@ function MermaidRenderer({ code, fallback }: { code: string; fallback: ReactNode
       {current?.status === 'ok' && fit ? (
         <div>
           <div className="relative">
-            <div className={fit.scroll ? 'rh-scroll-x overflow-x-auto pb-3' : ''}>
+            <div className={fit.scroll ? 'rh-scroll-x overflow-x-auto overscroll-x-contain pb-3' : ''}>
               <div
+                ref={svgHostRef}
                 role="img"
                 aria-label="Architecture diagram"
                 className="mx-auto [&_svg]:!h-auto [&_svg]:!w-full [&_svg]:!max-w-none"
@@ -144,17 +163,17 @@ function MermaidRenderer({ code, fallback }: { code: string; fallback: ReactNode
               // Edge fade so a wide diagram reads as scrollable, not cut off.
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-zinc-950 to-transparent"
+                className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-panel to-transparent"
               />
             ) : null}
           </div>
           {fit.scroll ? (
-            <p className="mt-2 text-right font-mono text-xs text-zinc-500">Scroll sideways for the full diagram</p>
+            <p className="mt-2 text-right font-mono text-xs text-zinc-400">Scroll sideways for the full diagram →</p>
           ) : null}
         </div>
       ) : (
         <div className="flex min-h-40 items-center justify-center" aria-busy="true">
-          <span className="font-mono text-xs text-zinc-500">Rendering diagram</span>
+          <span className="font-mono text-xs text-zinc-400">Rendering diagram</span>
         </div>
       )}
     </div>

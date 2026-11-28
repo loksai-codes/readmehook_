@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { DevVariantToolbar } from '@/components/hero/DevVariantToolbar';
 import { HeroShell } from '@/components/hero/HeroShell';
 import { VariantHero } from '@/components/hero/VariantHero';
+import { OwnerStats } from '@/components/share/OwnerStats';
 import { SharePanel } from '@/components/share/SharePanel';
 import { BounceGuardrail, CardViewTracker } from '@/components/telemetry/CardTelemetry';
 import { Notice } from '@/components/ui/Notice';
@@ -88,7 +89,18 @@ async function RepoCard({ params, searchParams }: Pick<Props, 'params' | 'search
 
   return (
     <>
-      {creator ? <SharePanel owner={owner} repo={repo} siteUrl={siteUrl()} /> : null}
+      {creator ? (
+        <SharePanel
+          owner={owner}
+          repo={repo}
+          siteUrl={siteUrl()}
+          stats={
+            <Suspense fallback={<div className="h-24 animate-pulse rounded-md bg-white/[0.04]" aria-hidden="true" />}>
+              <OwnerStats repoSlug={repoSlug} />
+            </Suspense>
+          }
+        />
+      ) : null}
       <HeroShell meta={snapshot.meta} cloneCommand={parsed.cloneCommand} variant={variant}>
         <VariantHero variant={variant} snapshot={snapshot} parsed={parsed} />
       </HeroShell>
@@ -114,20 +126,23 @@ async function RepoCard({ params, searchParams }: Pick<Props, 'params' | 'search
 
 function CardSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-4xl animate-pulse px-4 pt-6 sm:px-6 sm:pt-12" aria-busy="true" aria-label="Loading repo">
-      <div className="rounded-2xl border border-white/10 bg-zinc-900/70">
+    <div className="mx-auto w-full max-w-4xl animate-pulse px-4 pt-6 sm:px-6 sm:pt-10" aria-busy="true" aria-label="Loading repo">
+      <div className="rounded-2xl border border-white/10 bg-panel/80">
         <div className="px-5 pt-6 pb-6 sm:px-8 sm:pt-8">
-          <div className="h-5 w-32 rounded bg-zinc-800" />
-          <div className="mt-4 h-10 w-56 rounded bg-zinc-800" />
-          <div className="mt-4 h-6 w-full max-w-xl rounded bg-zinc-800/70" />
-          <div className="mt-5 h-4 w-48 rounded bg-zinc-800/70" />
+          <div className="h-7 w-32 rounded-full bg-white/[0.06]" />
+          <div className="mt-4 h-11 w-60 rounded-lg bg-white/[0.07]" />
+          <div className="mt-4 h-6 w-full max-w-xl rounded bg-white/[0.05]" />
+          <div className="mt-5 flex gap-2">
+            <div className="h-7 w-20 rounded-full bg-white/[0.05]" />
+            <div className="h-7 w-24 rounded-full bg-white/[0.05]" />
+          </div>
         </div>
-        <div className="grid gap-3 border-t border-white/[0.06] p-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:p-6">
-          <div className="h-20 rounded-xl bg-zinc-950" />
-          <div className="h-12 rounded-xl bg-zinc-800 sm:h-20" />
+        <div className="grid gap-3 border-t border-white/[0.06] p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:p-6">
+          <div className="h-28 rounded-xl bg-black/40" />
+          <div className="h-12 rounded-xl bg-accent/20 sm:h-auto" />
         </div>
       </div>
-      <div className="mt-6 h-64 rounded-2xl border border-white/[0.08] bg-zinc-950/80 sm:mt-8" />
+      <div className="mt-6 h-64 rounded-2xl border border-white/[0.08] bg-panel/60 sm:mt-8" />
     </div>
   );
 }

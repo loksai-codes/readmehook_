@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { CodeBlock } from '@/components/ui/CodeBlock';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { ABSummary } from '@/components/insights/ABSummary';
 import { ArmTable } from '@/components/insights/ExperimentViews';
 import { VerdictPanel } from '@/components/insights/VerdictPanel';
 import { Notice } from '@/components/ui/Notice';
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
 export default function StatsPage({ params }: Props) {
   return (
     <main className="mx-auto w-full max-w-4xl px-5 pt-8 pb-12 sm:px-6 sm:pt-12">
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading audit</p>}>
+      <Suspense fallback={<p className="font-mono text-sm text-zinc-400">Loading audit…</p>}>
         <Stats params={params} />
       </Suspense>
     </main>
@@ -56,11 +57,11 @@ async function Stats({ params }: Pick<Props, 'params'>) {
       <header>
         <Link
           href={cardPath(meta.owner, meta.repo)}
-          className="rounded-sm text-sm text-zinc-400 transition-colors hover:text-zinc-200 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+          className="rounded-sm font-mono text-sm text-zinc-400 transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         >
-          {meta.fullName}
+          ← {meta.fullName}
         </Link>
-        <h1 className="mt-2 text-3xl font-medium tracking-tight text-zinc-50">README audit</h1>
+        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.04em] text-zinc-50 sm:text-5xl">README audit</h1>
         <p className="mt-2 text-base text-zinc-400">
           {failing === 0
             ? 'All three first-screen checks pass'
@@ -79,14 +80,14 @@ async function Stats({ params }: Pick<Props, 'params'>) {
       <section aria-labelledby="export-title" className="mt-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 id="export-title" className="text-lg font-medium text-zinc-100">
+            <h2 id="export-title" className="font-display text-xl font-semibold tracking-tight text-zinc-100">
               Optimized README hero
             </h2>
             <p className="mt-1 text-sm text-zinc-400">Title, pitch, badges, quickstart and a visual, ready for the top of your README</p>
           </div>
           <CopyButton text={markdown} label="Copy optimized README hero" />
         </div>
-        <div className="mt-4 max-h-[28rem] overflow-auto rounded-xl border border-zinc-800 bg-zinc-950">
+        <div className="mt-4 max-h-[28rem] overflow-auto rounded-2xl border border-white/[0.08] bg-black/50">
           <CodeBlock code={markdown} lang="markdown" />
         </div>
       </section>
@@ -101,17 +102,29 @@ function Stage2({ counters }: { counters: Awaited<ReturnType<typeof readRepoCoun
   const v = verdict(arms);
   if (v.totalViews < STAGE2_MIN_VIEWS) {
     return (
-      <p className="mt-6 text-sm text-zinc-500">
-        Live A/B results for this card appear after {STAGE2_MIN_VIEWS} visitors ({v.totalViews} so far)
-      </p>
+      <div className="mt-8 rounded-2xl border border-white/[0.08] bg-panel/80 p-5 backdrop-blur">
+        <p className="font-mono text-xs text-accent">{'// live results'}</p>
+        <p className="mt-2 text-sm text-zinc-300">
+          Live A/B results for this card appear after {STAGE2_MIN_VIEWS} visitors ({v.totalViews} so far)
+        </p>
+        <span className="relative mt-3 block h-1.5 overflow-hidden rounded-full bg-white/[0.06]" aria-hidden="true">
+          <span
+            className="absolute inset-y-0 left-0 rounded-full bg-accent"
+            style={{ width: `${Math.min(1, v.totalViews / STAGE2_MIN_VIEWS) * 100}%` }}
+          />
+        </span>
+      </div>
     );
   }
   return (
     <section aria-labelledby="stage2-title" className="mt-8 space-y-4">
-      <h2 id="stage2-title" className="text-lg font-medium text-zinc-100">
+      <h2 id="stage2-title" className="font-display text-xl font-semibold tracking-tight text-zinc-100">
         Live results for this card
       </h2>
-      <VerdictPanel verdict={v} resultsUrl={flagsmithExperimentUrl()} />
+      <ABSummary counters={counters} verdict={v} />
+      <div className="rounded-2xl border border-white/[0.08] bg-panel/80 p-5 backdrop-blur">
+        <VerdictPanel verdict={v} resultsUrl={flagsmithExperimentUrl()} />
+      </div>
       <ArmTable arms={arms} caption="Visitors, developer intent and bounce rate per variant for this repo" />
     </section>
   );
@@ -119,11 +132,11 @@ function Stage2({ counters }: { counters: Awaited<ReturnType<typeof readRepoCoun
 
 function AuditCard({ check }: { check: AuditCheck }) {
   return (
-    <li className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+    <li className="rounded-2xl border border-white/[0.08] bg-panel/80 p-5 backdrop-blur">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className={`mt-2 h-2 w-2 shrink-0 rounded-full ${check.passed ? 'bg-emerald-400' : 'bg-amber-400'}`}
+          className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${check.passed ? 'bg-accent shadow-[0_0_10px_#00E58F]' : 'bg-amber-400 shadow-[0_0_10px_rgb(251_191_36/0.7)]'}`}
         />
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-medium text-zinc-100">
@@ -135,7 +148,7 @@ function AuditCard({ check }: { check: AuditCheck }) {
         {check.snippet ? <CopyButton text={check.snippet} label="Copy snippet" /> : null}
       </div>
       {check.snippet ? (
-        <div className="mt-4 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
+        <div className="mt-4 overflow-hidden rounded-lg border border-white/[0.08] bg-black/40">
           <CodeBlock code={check.snippet} lang="markdown" />
         </div>
       ) : null}

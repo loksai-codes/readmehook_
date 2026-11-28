@@ -21,13 +21,13 @@ export function VerdictPanel({ verdict, resultsUrl }: { verdict: Verdict; result
           few more visits
         </p>
       ) : null}
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-zinc-400">
         Live counters, not a significance test.{' '}
         <a
           href={resultsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-sm text-zinc-300 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+          className="rounded-sm text-zinc-300 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         >
           Flagsmith results
         </a>{' '}

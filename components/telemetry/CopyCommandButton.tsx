@@ -24,6 +24,7 @@ export function CopyCommandButton({
     <CopyButton
       text={text}
       label={label}
+      celebrate
       onCopied={() => trackConversion(EVENTS.CLONE_COMMAND_COPIED, { repoSlug, variant }, { source })}
     />
   );

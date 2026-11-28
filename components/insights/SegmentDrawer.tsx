@@ -4,25 +4,25 @@
  */
 export function SegmentDrawer({ segmentsUrl }: { segmentsUrl: string }) {
   return (
-    <details className="group rounded-xl border border-zinc-800 bg-zinc-900/60">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-4 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none">
+    <details className="group rounded-xl border border-white/[0.08] bg-white/[0.03]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-5 py-4 text-sm text-zinc-100 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none">
         <span>Admin: route visual-heavy repos to the demo layout</span>
-        <span aria-hidden="true" className="font-mono text-xs text-zinc-500 transition-transform group-open:rotate-90">
+        <span aria-hidden="true" className="font-mono text-xs text-zinc-400 transition-transform group-open:rotate-90">
           &gt;
         </span>
       </summary>
-      <div className="space-y-4 border-t border-zinc-800 px-5 py-5 text-sm leading-relaxed text-zinc-300">
+      <div className="space-y-4 border-t border-white/[0.08] px-5 py-5 text-sm leading-relaxed text-zinc-300">
         <p>
           Repos whose README has a demo GIF or video probably sell themselves best with that media above the fold. A
           Flagsmith segment override sends those visitors straight to <code className="font-mono text-zinc-100">demo_gif_first</code>,
           whatever the experiment would have picked.
         </p>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 font-mono text-xs">
-          <dt className="text-zinc-500">Segment</dt>
+          <dt className="text-zinc-400">Segment</dt>
           <dd className="text-zinc-100">visual_heavy_repos</dd>
-          <dt className="text-zinc-500">Rule</dt>
+          <dt className="text-zinc-400">Rule</dt>
           <dd className="text-zinc-100">trait has_demo_video equals true</dd>
-          <dt className="text-zinc-500">Override</dt>
+          <dt className="text-zinc-400">Override</dt>
           <dd className="text-zinc-100">repo_hero_layout → demo_gif_first</dd>
         </dl>
         <p>
@@ -42,7 +42,7 @@ export function SegmentDrawer({ segmentsUrl }: { segmentsUrl: string }) {
           href={segmentsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-block rounded-sm text-zinc-100 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+          className="inline-block rounded-sm text-zinc-100 underline decoration-zinc-600 underline-offset-4 transition-colors hover:decoration-zinc-300 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         >
           Open Flagsmith segments
         </a>
